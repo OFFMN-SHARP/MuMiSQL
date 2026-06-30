@@ -1,6 +1,6 @@
 # MuMi SQL
 
-> Lightweight embedded SQL engine in Pascal, with zero historical baggage and MIT license.
+> Lightweight embedded SQL engine in Pascal.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
