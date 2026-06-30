@@ -118,12 +118,3 @@ Distributed under the **MIT License**. See `LICENSE` file for more information.
 
 ---
 
-## ❤️ Acknowledgments
-
-- Designed with passion by a 15-year-old developer.
-- Built with Free Pascal and Lazarus.
-- Inspired by SQLite, but unburdened by its legacy.
-
----
-
-**MuMiSQL – Simple, Clean, Pure Pascal.**
