@@ -4,117 +4,63 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
----
+An embeddable SQL engine written in Object Pascal: one unit to `uses`, one file
+on disk. No server, no daemon, no CLI. Optimized for reach, not speed — if a
+feature would not survive a 16-bit DOS machine with half a megabyte of RAM, it
+does not go in. **Pre-alpha: no API or file format is stable.**
 
-## 🌟 Features
+**Constraints.** Single process, single writer, no threads, no `mmap`, no
+assumed `fsync` (durability comes from a checksummed append-only log), fixed
+page cache, exact integers and decimals, three-valued NULL everywhere.
 
-- **Pure Pascal** – Written in Object Pascal, compiles with Free Pascal.
-- **Zero Historical Baggage** – Clean design, no legacy compatibility hacks.
-- **Embedded by Design** – Minimal memory footprint, ideal for resource-constrained devices.
-- **Modular Architecture** – Core + Plus structure, pluggable components.
-- **Cross-Platform** – Supports Windows, Linux, macOS, DOS (and more).
-- **Interactive REPL** – Centered input line, colorful syntax hinting, built-in editor.
-- **MIT Licensed** – Use it anywhere, freely.
+**Not a goal.** Query optimizer, multi-user, permissions, replication, CLI/REPL,
+bare metal, benchmarks.
 
----
+**Targets.** `dos16` (real mode, experimental), `dos32` (go32v2 + DPMI),
+`linux`, `nt`, `darwin`, `bsd` — x86_64 / i386 / aarch64 as applicable.
 
-## 🚀 Quick Start
+## Build
 
-### Prerequisites
+Free Pascal 3.2.0+, nothing else.
 
-- [Free Pascal](https://www.freepascal.org/) (>= 3.2.0)
-- [Lazarus IDE](https://www.lazarus-ide.org/) (optional, but recommended)
-
-### Build
-
-```bash
-# Using Lazarus
-open MuMiSQL.lpi and press F9
-
-# Using command line (Windows)
-ppc386 MuMiSQL.lpr
-
-# Using command line (Linux/macOS)
-fpc MuMiSQL.lpr
+```sh
+./build.sh dos32
+./build.sh linux -64 -dbg
 ```
 
-### Run
+Units land in `build/<target>-<arch>-<profile>-<features>/units`. One config per
+target lives in `fpc/`, merged with `fpc/common.cfg` by the script.
 
-```bash
-./MuMiSQL
+## Embedding
+
+```pascal
+uses mumi;
+
+var Db: TMumiDatabase; Cur: TMumiCursor;
+begin
+  Db := TMumiOpen('demo.db');
+  try
+    Cur := Db.Query('select id, name from users where age > ?', [18]);
+    try
+      while Cur.Next do
+        WriteLn(Cur.AsInt(0), ' ', Cur.AsText(1));
+    finally Cur.Free; end;
+  finally Db.Free; end;
+end.
 ```
 
-Then type SQL commands in the REPL:
+Prefer a single file? `uses mumi_amalgam;` brings in the whole engine.
 
-```sql
-SELECT * FROM users WHERE age > 18;
-```
+## SQL
 
----
+`SELECT / INSERT / UPDATE / DELETE`, `CREATE / DROP TABLE`, aggregates,
+`GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, primary key and `UNIQUE`.
+No joins, subqueries, views, triggers, or secondary indexes yet.
 
-## 🧩 Project Structure
+Behaviour is specified by [`docs/compat.md`](docs/compat.md) (which dialect each
+detail follows); deviations are recorded in [`docs/quirks.md`](docs/quirks.md),
+never fixed silently. Also see `docs/grammar.ebnf` and `docs/storage.md`.
 
-```
-MuMiSQL/
-├── Core/          # Core engine (must keep)
-│   ├── Types      # Type definitions
-│   ├── Lexer      # SQL tokenizer
-│   ├── Parser     # SQL parser & AST builder
-│   ├── Executor   # Query executor
-│   ├── Storage    # B-Tree / Page storage
-│   └── ...
-├── Plus/          # Optional extensions (can be removed)
-│   ├── TUI        # Text user interface
-│   ├── Shell      # Shell command integration
-│   ├── Unicode    # Unicode utilities
-│   └── ...
-├── repl.pas       # Interactive REPL
-├── commands*.pas  # Built-in commands
-└── MuMiSQL.lpr    # Main entry point
-```
+## License
 
----
-
-## 🛠️ Built-in Commands
-
-| Command |描述|
-|---------|-------------|
-| `:help` | Show available commands |
-| `:exit` | Exit REPL |
-| `:listen <ip> <port>` | Start TCP server |
-| `:connect <db>` | Open another database file |
-| `! <cmd>` | Execute system shell command |
-
----
-
-## 📦 Supported SQL (Initial)
-
-- `SELECT ... FROM ... WHERE ...`
-- `INSERT INTO ... VALUES ...`
-- `UPDATE ... SET ... WHERE ...`
-- `DELETE FROM ... WHERE ...`
-- `CREATE TABLE ...`
-- `DROP TABLE ...`
-
-More features (JOIN, subqueries, indexes) will come as optional Plus extensions.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to open issues or submit pull requests.
-
-- Fork the repo
-- Create your feature branch (`git checkout -b feature/amazing`)
-- Commit your changes (`git commit -m 'Add something'`)
-- Push to the branch (`git push origin feature/amazing`)
-- Open a Pull Request
-
----
-
-## 📜 License
-
-Distributed under the **MIT License**. See `LICENSE` file for more information.
-
----
-
+MIT. See `LICENSE`.
