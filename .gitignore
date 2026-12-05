@@ -1,0 +1,45 @@
+# ============ Lazarus / IDE 生成物 ============
+# 入口在 src/mumi_sql.pas，工程文件都是 IDE 产物，不进版本库
+*.lpi
+*.lpr
+*.lps
+*.res
+*.compiled
+*.or
+*.ppl
+
+# Lazarus 的自动备份目录
+backup/
+*.bak
+*.~*
+*.tmp
+
+# ============ FPC 编译产物 ============
+*.ppu
+*.o
+*.a
+*.exe
+*.dll
+*.so
+*.dylib
+*.map
+*.dbg
+link*.res
+
+# -FU / -FE / -o 的输出落点
+units/
+bin/
+obj/
+dist/
+
+# ============ 编辑器 / 系统 ============
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ 补丁残留 ============
+*.orig
+*.rej
